@@ -1,0 +1,6 @@
+variant,num_families_evaluated,generalization_rate
+normal_bpe,200,0.965
+proposed_bpe2,200,0.985
+proposed_bpe3,200,0.975
+hybrid_bpe2,200,0.985
+hybrid_bpe3,200,0.97

@@ -1,0 +1,6 @@
+variant,num_families,strict_all_pairs_consistency,any_shared_token_consistency
+normal_bpe,200,0.705,0.975
+proposed_bpe2,200,0.94,0.995
+proposed_bpe3,200,0.775,0.985
+hybrid_bpe2,200,0.94,0.995
+hybrid_bpe3,200,0.76,0.975

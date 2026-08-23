@@ -1,0 +1,70 @@
+# Central experiment configuration. Every script accepts --config pointing
+# here (or an override) and logs the resolved config into logs/ for
+# reproducibility.
+#
+# Configured for standard experiment run budgets (see README).
+
+#
+#   1. tokenizer.merge_counts was cut from [0,5,10,20,50,100,500,1000]
+#      to [0,10,50,200]. Benchmarked on a 2M-character synthetic corpus,
+#      training scales roughly linearly with corpus size; extrapolated
+#      to the real ~22M-character train corpus this sweep should take
+#      on the order of 45-60 minutes for all three tokenizer types
+#      (Normal BPE, proposed BPE2, proposed BPE3), leaving the rest of
+#      the 3-hour budget for the LM training run (the decisive
+#      experiment). Re-add 500/1000 later for a more complete sweep once
+#      timing on the real corpus is known.
+#
+#   2. lm.budget_regimes was cut from ["fixed_steps","fixed_chars",
+#      "fixed_flops"] to just ["fixed_steps"]. fixed_chars/fixed_flops
+#      are NOT YET properly rescaled to each tokenizer's actual
+#      tokens-per-character ratio (a known, documented gap in
+#      scripts/05_train_lm.py) -- running all three right now would
+#      just run the identical budget three times for zero additional
+#      information, tripling LM wall-clock time for nothing. Re-enable
+#      once that rescaling is implemented.
+
+seed: 0
+
+data:
+  dir: data
+  train: amharic.train.clean.text
+  dev: amharic.dev.clean.text
+  test: amharic.test.clean.text
+
+tokenizer:
+  merge_counts: [0, 10, 50, 200]
+  large_merge_count: 200   # kept equal to the sweep max for this budget;
+                            # raise once a longer run is affordable
+  min_frequency: 2
+
+root_consistency:
+  num_manual_spotcheck: 30
+  seed_gold_family_target: 50
+  min_surface_substring: 2   # follow-up pass (v2): min contiguous common substring
+                              # required in the ORIGINAL (non-factorized) word pair,
+                              # on top of the existing consonant-root match/near-match,
+                              # to reduce false positives from root-skeleton collisions
+                              # between unrelated words. See src/metrics.py
+                              # build_candidate_root_families_v2 docstring.
+
+generalization:
+  seed: 0
+
+lm:
+  # nanoGPT-scale small transformer, sized down for a ~3 hour total
+  # session budget (shared with tokenizer training and audits above).
+  n_layer: 3
+  n_head: 4
+  n_embd: 192
+  block_size: 128
+  batch_size: 64
+  dropout: 0.1
+  learning_rate: 3.0e-4
+  max_steps: 800
+  eval_interval: 100
+  budget_regimes: ["fixed_steps"]   # see note above; fixed_chars/fixed_flops disabled for now
+  variants: ["normal_bpe", "proposed_bpe2", "proposed_bpe3", "hybrid_bpe2", "hybrid_bpe3", "char_baseline"]
+
+ablation:
+  merge_counts: [0, 10, 50, 200]   # kept identical to tokenizer.merge_counts so script 06 hits the same disk cache as scripts 01-04

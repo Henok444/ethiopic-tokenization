@@ -18,3 +18,13 @@ paper/*.aux
 paper/*.bbl
 paper/*.blg
 paper/*.out
+
+# Corpus and other data files are never committed; keep only the placeholder
+data/*
+!data/.gitkeep
+
+# Tokenizer cache, test cache and local archives
+logs/tokenizer_cache/
+*.pkl
+.pytest_cache/
+*.zip
